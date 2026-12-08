@@ -1,12 +1,12 @@
 package com.example.ui.auth
 
-import android.app.Activity
 import android.content.Context
-import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +26,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material3.Button
@@ -37,6 +40,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,7 +48,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,30 +55,24 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
-import androidx.credentials.CustomCredential
-import androidx.credentials.GetCredentialRequest
-import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
+import com.example.data.auth.AuthAttemptResult
+import com.example.data.auth.AuthErrorCategory
+import com.example.data.auth.AuthRepository
+import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.LocalStudioColors
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-import com.google.firebase.Firebase
-import com.google.firebase.auth.GoogleAuthProvider
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withContext
 
 fun attemptAutoSignIn(
     context: Context,
@@ -84,36 +81,11 @@ fun attemptAutoSignIn(
     onUnauthenticated: () -> Unit,
     scope: CoroutineScope
 ) {
-    if (Firebase.auth.currentUser != null) {
-        onAuthSuccess()
-        return
-    }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
-        onUnauthenticated()
-        return
-    }
-    val googleIdOption = GetGoogleIdOption.Builder()
-        .setFilterByAuthorizedAccounts(true)
-        .setServerClientId(clientId)
-        .setAutoSelectEnabled(true)
-        .build()
-    val request = GetCredentialRequest.Builder()
-        .addCredentialOption(googleIdOption)
-        .build()
+    val repo = AuthRepository()
     scope.launch {
-        try {
-            val cred = credentialManager.getCredential(context, request).credential
-            if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
-                Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
-                onAuthSuccess()
-            } else {
-                onUnauthenticated()
-            }
-        } catch (_: Exception) {
-            onUnauthenticated()
+        when (repo.attemptSilentSignIn(context, credentialManager)) {
+            is AuthAttemptResult.Success -> onAuthSuccess()
+            else -> onUnauthenticated()
         }
     }
 }
@@ -126,30 +98,17 @@ fun onGoogleSignInClicked(
     scope: CoroutineScope,
     onAuthCancelled: () -> Unit = {}
 ) {
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
-        onAuthError("Google Sign-In configuration missing: default_web_client_id not found")
-        return
-    }
-    val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
-    val request = GetCredentialRequest.Builder().addCredentialOption(signInOption).build()
+    val repo = AuthRepository()
     scope.launch {
-        try {
-            val cred = credentialManager.getCredential(context as Activity, request).credential
-            if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
-                Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
-                onAuthSuccess()
-            } else {
-                onAuthError("Unexpected credential type returned.")
+        when (val res = repo.signInWithGoogle(context, credentialManager)) {
+            is AuthAttemptResult.Success -> onAuthSuccess()
+            AuthAttemptResult.SilentUnavailable -> onAuthCancelled()
+            is AuthAttemptResult.Failure -> {
+                if (res.category == AuthErrorCategory.CANCELLED) {
+                    onAuthCancelled()
+                }
+                onAuthError(res.userMessageBn)
             }
-        } catch (e: GetCredentialCancellationException) {
-            Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}")
-            onAuthCancelled()
-        } catch (e: Exception) {
-            Log.e("Auth", "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "Sign in failed")
         }
     }
 }
@@ -159,40 +118,30 @@ fun signOutUser(
     scope: CoroutineScope,
     onSignOutComplete: () -> Unit = {}
 ) {
+    val repo = AuthRepository()
     scope.launch {
-        withContext(NonCancellable) {
-            try {
-                credentialManager.clearCredentialState(ClearCredentialStateRequest())
-            } catch (e: Exception) {
-                Log.w("Auth", "Failed to clear credential state: ${e.message}")
-            } finally {
-                Firebase.auth.signOut()
-                onSignOutComplete()
-            }
-        }
+        repo.signOut(credentialManager)
+        onSignOutComplete()
     }
 }
 
 @Composable
 fun AuthScreen(
-    onAuthSuccess: () -> Unit
+    onAuthSuccess: () -> Unit,
+    authViewModel: AuthViewModel = viewModel()
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
     val credentialManager = remember(context) { CredentialManager.create(context) }
     val studioColors = LocalStudioColors.current
+    val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
 
-    var isLoading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var showDiagnostics by remember { mutableStateOf(false) }
+    var copiedDigest by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        attemptAutoSignIn(
-            context = context,
-            credentialManager = credentialManager,
-            onAuthSuccess = onAuthSuccess,
-            onUnauthenticated = {},
-            scope = scope
-        )
+        authViewModel.initializeDiagnostics(context)
+        authViewModel.startSilentSignIn(context, credentialManager, onAuthSuccess)
     }
 
     Box(
@@ -282,52 +231,113 @@ fun AuthScreen(
                 }
             }
 
-            if (errorMessage != null) {
+            if (uiState.errorMessage != null) {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("auth_error_card"),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                     border = BorderStroke(1.dp, studioColors.danger.copy(alpha = 0.4f))
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier.padding(14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.ErrorOutline,
-                            contentDescription = "Sign-in error",
-                            tint = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                        Text(
-                            text = errorMessage.orEmpty(),
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f)
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.ErrorOutline,
+                                contentDescription = "Sign-in error",
+                                tint = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = uiState.errorMessage.orEmpty(),
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                uiState.technicalCode?.let { code ->
+                                    Text(
+                                        text = "Code: $code",
+                                        color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.78f),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily)
+                                    )
+                                }
+                            }
+                        }
+
+                        uiState.diagnostics?.let { diag ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { showDiagnostics = !showDiagnostics }
+                                    .padding(vertical = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "APK Signing ও Firebase ডায়াগনস্টিকস",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                                Icon(
+                                    imageVector = if (showDiagnostics) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                    contentDescription = "Toggle diagnostics",
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+
+                            AnimatedVisibility(visible = showDiagnostics) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(
+                                            studioColors.codeBackground.copy(alpha = 0.85f),
+                                            RoundedCornerShape(8.dp)
+                                        )
+                                        .padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = "Package: ${diag.packageName}\nProject ID: ${diag.projectId}\nWeb Client: ${diag.webClientIdMasked}\nAPK SHA-1: ${diag.appSigningSha1.ifBlank { "Unavailable" }}\nAPK SHA-256: ${diag.appSigningSha256.ifBlank { "Unavailable" }}",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFamily),
+                                        color = studioColors.textPrimary
+                                    )
+                                    if (diag.appSigningSha1.isNotBlank()) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                val payload = "Package: ${diag.packageName}\nSHA-1: ${diag.appSigningSha1}\nSHA-256: ${diag.appSigningSha256}"
+                                                clipboard.setText(AnnotatedString(payload))
+                                                copiedDigest = true
+                                            }
+                                        ) {
+                                            Icon(Icons.Filled.ContentCopy, null, Modifier.size(14.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(if (copiedDigest) "কপি হয়েছে" else "SHA-1 / SHA-256 কপি করুন")
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
 
             Button(
                 onClick = {
-                    errorMessage = null
-                    isLoading = true
-                    onGoogleSignInClicked(
+                    copiedDigest = false
+                    authViewModel.startInteractiveGoogleSignIn(
                         context = context,
                         credentialManager = credentialManager,
-                        onAuthSuccess = {
-                            isLoading = false
-                            onAuthSuccess()
-                        },
-                        onAuthError = { msg ->
-                            isLoading = false
-                            errorMessage = msg
-                        },
-                        scope = scope,
-                        onAuthCancelled = { isLoading = false }
+                        onAuthSuccess = onAuthSuccess
                     )
                 },
-                enabled = !isLoading,
+                enabled = !uiState.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
@@ -338,7 +348,7 @@ fun AuthScreen(
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                if (isLoading) {
+                if (uiState.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
                         color = MaterialTheme.colorScheme.onPrimary,
@@ -346,7 +356,7 @@ fun AuthScreen(
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "Signing in...",
+                        text = "সাইন-ইন হচ্ছে...",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -358,7 +368,7 @@ fun AuthScreen(
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = if (errorMessage != null) "Retry Google Sign-In" else "Continue with Google",
+                        text = if (uiState.errorMessage != null) "আবার Google দিয়ে সাইন-ইন করুন" else "Continue with Google",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
