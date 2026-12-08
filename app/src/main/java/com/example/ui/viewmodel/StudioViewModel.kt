@@ -11,9 +11,9 @@ import com.example.ai.gateway.ProviderConfig
 import com.example.ai.gateway.ProviderConfigRepository
 import com.example.ai.gateway.ProviderTestResult
 import com.example.ai.router.IntelligentModelRouter
-import com.example.build.ApkBuildResult
-import com.example.build.ApkPipelineStage
-import com.example.build.AndroidBuildPipeline
+import com.example.pipeline.ApkBuildResult
+import com.example.pipeline.ApkPipelineStage
+import com.example.pipeline.AndroidBuildPipeline
 import com.example.data.firestore.StudioFirestoreRepository
 import com.example.data.model.AgentTask
 import com.example.data.model.AuditLogEntry

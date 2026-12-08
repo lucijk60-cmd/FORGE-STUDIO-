@@ -1,4 +1,4 @@
-package com.example.build
+package com.example.pipeline
 
 import com.example.ai.agents.MasterOrchestrator
 import com.example.data.firestore.StudioFirestoreRepository

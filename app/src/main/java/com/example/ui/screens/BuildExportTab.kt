@@ -46,8 +46,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.build.ApkBuildResult
-import com.example.build.ApkPipelineStage
+import com.example.pipeline.ApkBuildResult
+import com.example.pipeline.ApkPipelineStage
 import com.example.data.model.BuildLogEntry
 import com.example.data.model.StudioProject
 import com.example.data.model.WorkspaceFile
