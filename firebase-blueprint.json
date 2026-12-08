@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "An AI-generated web or Android studio project owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "name": { "type": "string", "description": "Display name of the project" },
+        "description": { "type": "string", "description": "Original prompt or project summary" },
+        "targetType": { "type": "string", "enum": ["WEB", "ANDROID", "FULLSTACK"] },
+        "framework": { "type": "string", "description": "Selected framework stack" },
+        "previewStatus": { "type": "string", "enum": ["IDLE", "BUILDING", "READY", "ERROR"] },
+        "routingMode": { "type": "string", "enum": ["AUTO", "MANUAL"] },
+        "selectedProviderId": { "type": "string" },
+        "selectedModel": { "type": "string" },
+        "lastBuildStatus": { "type": "string", "enum": ["NONE", "SUCCESS", "FAILED", "REPAIRING"] },
+        "lastBuildSummary": { "type": "string" },
+        "fileCount": { "type": "integer" },
+        "taskCount": { "type": "integer" },
+        "completedTaskCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "description",
+        "targetType",
+        "framework",
+        "previewStatus",
+        "routingMode",
+        "selectedProviderId",
+        "selectedModel",
+        "lastBuildStatus",
+        "lastBuildSummary",
+        "fileCount",
+        "taskCount",
+        "completedTaskCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceFile": {
+      "title": "WorkspaceFile",
+      "description": "A source code or configuration file within a project workspace.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "path": { "type": "string" },
+        "language": { "type": "string" },
+        "content": { "type": "string" },
+        "version": { "type": "integer" },
+        "lastModifiedByAgent": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "path",
+        "language",
+        "content",
+        "version",
+        "lastModifiedByAgent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AgentTask": {
+      "title": "AgentTask",
+      "description": "A dependency-aware orchestration task assigned to a specialized AI agent.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "agentRole": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "RUNNING", "COMPLETED", "FAILED", "REPAIRED"] },
+        "dependencies": { "type": "array" },
+        "lockedFiles": { "type": "array" },
+        "inputContext": { "type": "string" },
+        "outputSummary": { "type": "string" },
+        "validationResult": { "type": "string" },
+        "retryCount": { "type": "integer" },
+        "providerUsed": { "type": "string" },
+        "modelUsed": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "title",
+        "agentRole",
+        "status",
+        "dependencies",
+        "lockedFiles",
+        "inputContext",
+        "outputSummary",
+        "validationResult",
+        "retryCount",
+        "providerUsed",
+        "modelUsed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectMemory": {
+      "title": "ProjectMemory",
+      "description": "Persistent cross-provider project memory and structured handoff state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "originalPrompt": { "type": "string" },
+        "architectureDoc": { "type": "string" },
+        "currentPlan": { "type": "string" },
+        "dependencyState": { "type": "string" },
+        "knownErrors": { "type": "string" },
+        "lastSuccessfulBuild": { "type": "string" },
+        "acceptanceCriteria": { "type": "string" },
+        "handoffCount": { "type": "integer" },
+        "lastProviderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "originalPrompt",
+        "architectureDoc",
+        "currentPlan",
+        "dependencyState",
+        "knownErrors",
+        "lastSuccessfulBuild",
+        "acceptanceCriteria",
+        "handoffCount",
+        "lastProviderId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BuildLog": {
+      "title": "BuildLog",
+      "description": "Execution, routing, and build diagnostic log for a project.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "category": { "type": "string" },
+        "level": { "type": "string", "enum": ["INFO", "WARN", "ERROR", "SUCCESS"] },
+        "message": { "type": "string" },
+        "providerUsed": { "type": "string" },
+        "modelUsed": { "type": "string" },
+        "latencyMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "category",
+        "level",
+        "message",
+        "providerUsed",
+        "modelUsed",
+        "latencyMs",
+        "createdAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "User-scoped security and workspace audit log.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "target": { "type": "string" },
+        "detail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "target", "detail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Projects owned by the authenticated user."
+    },
+    "/users/{userId}/projects/{projectId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/WorkspaceFile" },
+      "description": "Source files belonging to a project."
+    },
+    "/users/{userId}/projects/{projectId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AgentTask" },
+      "description": "Orchestrator DAG tasks for a project."
+    },
+    "/users/{userId}/projects/{projectId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/ProjectMemory" },
+      "description": "Persistent project memory and provider handoff snapshots."
+    },
+    "/users/{userId}/projects/{projectId}/buildLogs/{logId}": {
+      "schema": { "$ref": "#/entities/BuildLog" },
+      "description": "Build and agent log entries for a project."
+    },
+    "/users/{userId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Security and workspace audit entries for the user."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Forge Studio",
+  "description": "Multi-model AI software studio for planning, generating, previewing, and exporting web and Android projects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
