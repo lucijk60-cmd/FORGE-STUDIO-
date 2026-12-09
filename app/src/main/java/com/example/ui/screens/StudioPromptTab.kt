@@ -75,6 +75,7 @@ import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.LocalStudioColors
 import com.example.ui.viewmodel.AgentChatMessage
 import com.example.ui.viewmodel.UiState
+import com.example.workspace.StarterTemplates
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -96,7 +97,8 @@ fun StudioPromptTab(
     onRunPrompt: (String) -> Unit,
     onStopOrchestration: () -> Unit,
     onRepairErrors: () -> Unit,
-    onChangeRouting: (RoutingMode, String, String) -> Unit
+    onChangeRouting: (RoutingMode, String, String) -> Unit,
+    onLaunchStarterTemplate: (String) -> Unit = {}
 ) {
     val studioColors = LocalStudioColors.current
     var promptText by rememberSaveable { mutableStateOf("") }
@@ -410,6 +412,7 @@ fun StudioPromptTab(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             listOf(
+                                "Design an eco-friendly sustainability platform landing page with organic biophilic elements, carbon footprint calculator preview, impact metrics, and certification badges. Use earth tones and greens.",
                                 "SaaS landing page with pricing toggle & interactive contact form",
                                 "Kanban task board with status columns & local storage",
                                 "API Latency & Cost Monitor dashboard with clean tables"
@@ -418,6 +421,47 @@ fun StudioPromptTab(
                                     onClick = { promptText = sample },
                                     label = { Text(sample.take(36) + "…", style = MaterialTheme.typography.labelSmall) }
                                 )
+                            }
+                        }
+                    }
+
+                    // Instant Starter Templates Showcase
+                    StarterTemplates.all().firstOrNull()?.let { ecoTemplate ->
+                        Surface(
+                            color = studioColors.surfaceElevated,
+                            border = BorderStroke(1.dp, studioColors.success.copy(alpha = 0.4f)),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Text(
+                                        text = ecoTemplate.title,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = studioColors.textPrimary
+                                    )
+                                    Text(
+                                        text = ecoTemplate.description,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = studioColors.textSecondary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                OutlinedButton(
+                                    onClick = { onLaunchStarterTemplate(ecoTemplate.id) },
+                                    enabled = !isOrchestrating,
+                                    modifier = Modifier.testTag("launch_eco_template_button")
+                                ) {
+                                    Text("Preview", style = MaterialTheme.typography.labelMedium)
+                                }
                             }
                         }
                     }

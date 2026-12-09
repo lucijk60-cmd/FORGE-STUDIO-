@@ -387,7 +387,12 @@ fun StudioShellScreen(
                                     onRunPrompt = viewModel::runPrompt,
                                     onStopOrchestration = viewModel::stopOrchestration,
                                     onRepairErrors = viewModel::repairPreviewErrors,
-                                    onChangeRouting = viewModel::setRoutingPolicy
+                                    onChangeRouting = viewModel::setRoutingPolicy,
+                                    onLaunchStarterTemplate = { templateId ->
+                                        viewModel.launchStarterTemplate(templateId) {
+                                            selectedTab = 2
+                                        }
+                                    }
                                 )
                             }
                             Box(
@@ -429,7 +434,12 @@ fun StudioShellScreen(
                                 onRunPrompt = viewModel::runPrompt,
                                 onStopOrchestration = viewModel::stopOrchestration,
                                 onRepairErrors = viewModel::repairPreviewErrors,
-                                onChangeRouting = viewModel::setRoutingPolicy
+                                onChangeRouting = viewModel::setRoutingPolicy,
+                                onLaunchStarterTemplate = { templateId ->
+                                    viewModel.launchStarterTemplate(templateId) {
+                                        selectedTab = 2
+                                    }
+                                }
                             )
                             1 -> WorkspaceFilesTab(
                                 files = files,

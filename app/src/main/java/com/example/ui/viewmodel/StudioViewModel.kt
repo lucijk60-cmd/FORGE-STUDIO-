@@ -29,6 +29,7 @@ import com.example.data.model.WorkspaceFile
 import com.example.workspace.FileRevision
 import com.example.workspace.LocalWorkspaceManager
 import com.example.workspace.ProjectSnapshot
+import com.example.workspace.StarterTemplates
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -251,6 +252,66 @@ class StudioViewModel(
                 _bannerMessage.value = "Created project ${proj.name}"
             }.onFailure { err ->
                 _bannerMessage.value = "Failed to create project: ${err.message}"
+            }
+        }
+    }
+
+    fun launchStarterTemplate(templateId: String, onLoaded: () -> Unit = {}) {
+        val spec = StarterTemplates.findById(templateId) ?: return
+        viewModelScope.launch {
+            val proj = StudioProject(
+                name = spec.projectName,
+                description = spec.description,
+                targetType = spec.targetType.name,
+                framework = spec.framework,
+                previewStatus = PreviewStatus.READY.name,
+                lastBuildStatus = BuildStatus.SUCCESS.name,
+                lastBuildSummary = "Loaded ${spec.title} starter workspace (${spec.files.size} files)",
+                routingMode = _selectedRoutingMode.value.name,
+                selectedProviderId = _selectedProviderId.value,
+                selectedModel = _selectedModel.value,
+                fileCount = spec.files.size.toLong()
+            )
+            firestoreRepo.createProject(proj).onSuccess { newId ->
+                withContext(Dispatchers.IO) {
+                    spec.files.forEach { (path, content) ->
+                        workspaceManager.writeFileWithHistory(newId, path, content, "TEMPLATE", recordUndo = false)
+                    }
+                }
+                spec.files.forEach { (path, content) ->
+                    val lang = LocalWorkspaceManager.inferLanguage(path)
+                    firestoreRepo.upsertWorkspaceFile(newId, path, lang, content, 1L, "TEMPLATE")
+                }
+                firestoreRepo.upsertProjectMemory(
+                    ProjectMemory(
+                        projectId = newId,
+                        userId = currentUserId,
+                        originalPrompt = spec.description,
+                        architectureDoc = spec.architectureSummary,
+                        currentPlan = "1. Biophilic earth-tone hero & organic SVG dividers\n2. Interactive carbon footprint calculator preview\n3. Impact metrics & clickable certification badges",
+                        dependencyState = "Self-contained HTML5 / CSS3 / Vanilla JS (no external CDN dependencies)",
+                        lastSuccessfulBuild = "Starter template ready (${spec.files.size} files)",
+                        acceptanceCriteria = "Offline-capable WebView preview with zero runtime console errors"
+                    )
+                )
+                firestoreRepo.appendBuildLog(
+                    BuildLogEntry(
+                        projectId = newId,
+                        category = "TEMPLATE",
+                        level = LogLevel.SUCCESS.name,
+                        message = "Scaffolded ${spec.title} (${spec.files.joinToString { it.first }})",
+                        providerUsed = "ForgeTemplates",
+                        modelUsed = "Preset"
+                    )
+                )
+                firestoreRepo.appendAuditLog("TEMPLATE_LOADED", newId, spec.title)
+                _activeProjectId.value = newId
+                _snapshots.value = emptyList()
+                _previewNonce.value += 1
+                _bannerMessage.value = "Loaded ${spec.projectName} — ready in Preview"
+                onLoaded()
+            }.onFailure { err ->
+                _bannerMessage.value = "Failed to load template: ${err.message}"
             }
         }
     }

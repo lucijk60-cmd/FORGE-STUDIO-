@@ -22,6 +22,7 @@ import com.example.data.model.WorkspaceFile
 import com.example.ui.theme.StudioThemeMode
 import com.example.ui.theme.ThemePreferenceStore
 import com.example.workspace.LocalWorkspaceManager
+import com.example.workspace.StarterTemplates
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -188,5 +189,35 @@ class ExampleRobolectricTest {
         val nextPlan = router.planRoute(AiTaskType.CODING, RoutingMode.AUTO, null, null)
         assertTrue(nextPlan.none { it.selectedProvider.id == "firebase_ai_logic" })
         assertEquals("backup_built_in", nextPlan.first().selectedProvider.id)
+    }
+
+    @Test
+    fun `eco sustainability starter template passes validator and contains required sections`() {
+        val spec = StarterTemplates.findById(StarterTemplates.ECO_SUSTAINABILITY_ID)
+        assertTrue(spec != null)
+        spec!!
+        val project = StudioProject(
+            id = "eco_test",
+            name = spec.projectName,
+            targetType = spec.targetType.name,
+            framework = spec.framework
+        )
+        val workspaceFiles = spec.files.mapIndexed { idx, (path, content) ->
+            WorkspaceFile(
+                id = "f_$idx",
+                projectId = project.id,
+                path = path,
+                language = LocalWorkspaceManager.inferLanguage(path),
+                content = content
+            )
+        }
+        assertTrue(MasterOrchestrator.validateWorkspaceFiles(project, workspaceFiles).isEmpty())
+
+        val html = spec.files.first { it.first == "index.html" }.second
+        assertTrue(html.contains("<svg", ignoreCase = true))
+        assertTrue(html.contains("Carbon Footprint Calculator"))
+        assertTrue(html.contains("Measurable Ecological Impact"))
+        assertTrue(html.contains("Certified B Corp"))
+        assertTrue(html.contains("1% for the Planet"))
     }
 }
