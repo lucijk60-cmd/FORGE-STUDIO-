@@ -1,11 +1,10 @@
 <resources>
     <string name="app_name">Forge Studio</string>
     <string name="studio_tagline">Multi-Model AI Software Studio</string>
-    <string name="sign_in_google">Sign in with Google</string>
     <string name="sign_out">Sign out</string>
     <string name="nav_studio">Studio</string>
-    <string name="nav_files">Workspace</string>
-    <string name="nav_preview">Sandbox</string>
-    <string name="nav_build">Build &amp; Export</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_preview">Preview</string>
+    <string name="nav_build">Build</string>
     <string name="nav_providers">Providers</string>
 </resources>

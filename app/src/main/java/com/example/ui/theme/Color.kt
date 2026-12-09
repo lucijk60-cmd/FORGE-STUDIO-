@@ -4,48 +4,48 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// Dark Slate Precision Palette
-val StudioVoid = Color(0xFF070A12)
-val StudioCanvas = Color(0xFF0B101B)
-val StudioSurface = Color(0xFF121826)
-val StudioSurfaceElevated = Color(0xFF182032)
-val StudioSurfaceHighlight = Color(0xFF202B40)
-val StudioBorder = Color(0xFF273449)
+// Biophilic Deep Canopy Dark Palette (Earth Tones & Greens)
+val StudioVoid = Color(0xFF08110C)
+val StudioCanvas = Color(0xFF0D1912)
+val StudioSurface = Color(0xFF13231B)
+val StudioSurfaceElevated = Color(0xFF1A2F24)
+val StudioSurfaceHighlight = Color(0xFF233D30)
+val StudioBorder = Color(0xFF2C493A)
 
-val CyanPrimary = Color(0xFF22D3EE)
-val CyanContainer = Color(0xFF0B3545)
-val CyanOnContainer = Color(0xFFA5F3FC)
+val SageLeafPrimary = Color(0xFF74C69D)
+val SageLeafContainer = Color(0xFF1B4332)
+val SageLeafOnContainer = Color(0xFFD8F3DC)
 
-val EmeraldSecondary = Color(0xFF10B981)
-val EmeraldContainer = Color(0xFF064E3B)
-val EmeraldOnContainer = Color(0xFFA7F3D0)
+val MossSecondary = Color(0xFF52B788)
+val MossContainer = Color(0xFF163829)
+val MossOnContainer = Color(0xFFB7E4C7)
 
-val AmberTertiary = Color(0xFFF59E0B)
-val AmberContainer = Color(0xFF451A03)
-val AmberOnContainer = Color(0xFFFDE68A)
+val TerracottaTertiary = Color(0xFFDDA15E)
+val TerracottaContainer = Color(0xFF4A2E14)
+val TerracottaOnContainer = Color(0xFFFAE1C3)
 
-val CrimsonError = Color(0xFFF43F5E)
-val CrimsonContainer = Color(0xFF4C0519)
-val CrimsonOnContainer = Color(0xFFFECDD3)
+val ClayError = Color(0xFFE06D53)
+val ClayContainer = Color(0xFF4C1B12)
+val ClayOnContainer = Color(0xFFFFDAD2)
 
-val TextPrimary = Color(0xFFF1F5F9)
-val TextSecondary = Color(0xFF94A3B8)
-val TextMuted = Color(0xFF64748B)
+val TextPrimary = Color(0xFFF4F1EA)
+val TextSecondary = Color(0xFFB7C4B8)
+val TextMuted = Color(0xFF7D9183)
 
-// Daylight Precision Light Palette
-val LightCanvas = Color(0xFFF8FAFC)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceElevated = Color(0xFFF1F5F9)
-val LightCodeBackground = Color(0xFFF3F6FA)
-val LightBorder = Color(0xFFD5DEE8)
+// Biophilic Raw Linen Light Palette (Earth Tones & Greens)
+val LightCanvas = Color(0xFFF7F4EC)
+val LightSurface = Color(0xFFFCFBF7)
+val LightSurfaceElevated = Color(0xFFEDE5D5)
+val LightCodeBackground = Color(0xFFF2EDE0)
+val LightBorder = Color(0xFFD5CCB9)
 
-val LightCyanPrimary = Color(0xFF0E7490)
-val LightEmeraldSecondary = Color(0xFF047857)
-val LightAmberTertiary = Color(0xFFB45309)
-val LightCrimsonError = Color(0xFFBE123C)
-val LightTextPrimary = Color(0xFF0F172A)
-val LightTextSecondary = Color(0xFF475569)
-val LightTextMuted = Color(0xFF64748B)
+val LightForestPrimary = Color(0xFF1B4332)
+val LightMossSecondary = Color(0xFF2D6A4F)
+val LightTerracottaTertiary = Color(0xFFBC6C25)
+val LightClayError = Color(0xFFBA3B2E)
+val LightTextPrimary = Color(0xFF231F1A)
+val LightTextSecondary = Color(0xFF554F45)
+val LightTextMuted = Color(0xFF7A7366)
 
 @Immutable
 data class StudioSemanticColors(
@@ -71,10 +71,10 @@ val DarkStudioSemanticColors = StudioSemanticColors(
     surfaceElevated = StudioSurfaceElevated,
     codeBackground = StudioVoid,
     border = StudioBorder,
-    accent = CyanPrimary,
-    success = EmeraldSecondary,
-    warning = AmberTertiary,
-    danger = CrimsonError,
+    accent = SageLeafPrimary,
+    success = MossSecondary,
+    warning = TerracottaTertiary,
+    danger = ClayError,
     textPrimary = TextPrimary,
     textSecondary = TextSecondary,
     textMuted = TextMuted
@@ -87,10 +87,10 @@ val LightStudioSemanticColors = StudioSemanticColors(
     surfaceElevated = LightSurfaceElevated,
     codeBackground = LightCodeBackground,
     border = LightBorder,
-    accent = LightCyanPrimary,
-    success = LightEmeraldSecondary,
-    warning = LightAmberTertiary,
-    danger = LightCrimsonError,
+    accent = LightForestPrimary,
+    success = LightMossSecondary,
+    warning = LightTerracottaTertiary,
+    danger = LightClayError,
     textPrimary = LightTextPrimary,
     textSecondary = LightTextSecondary,
     textMuted = LightTextMuted

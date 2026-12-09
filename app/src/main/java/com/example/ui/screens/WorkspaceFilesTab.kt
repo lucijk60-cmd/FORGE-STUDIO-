@@ -18,17 +18,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Difference
-import androidx.compose.material.icons.filled.DriveFileRenameOutline
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.automirrored.rounded.NoteAdd
+import androidx.compose.material.icons.automirrored.rounded.Redo
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.AddAPhoto
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Difference
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -151,18 +151,18 @@ fun WorkspaceFilesTab(
                     onClick = { showNewFileDialog = true },
                     modifier = Modifier.testTag("new_file_button")
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = "New File", tint = studioColors.accent)
+                    Icon(Icons.AutoMirrored.Rounded.NoteAdd, contentDescription = "New File", tint = studioColors.accent)
                 }
                 if (selectedFile != null) {
                     IconButton(onClick = { showRenameDialog = true }) {
-                        Icon(Icons.Filled.DriveFileRenameOutline, contentDescription = "Rename File", tint = studioColors.textPrimary)
+                        Icon(Icons.Rounded.EditNote, contentDescription = "Rename File", tint = studioColors.textPrimary)
                     }
                     IconButton(onClick = { showDeleteConfirm = true }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Delete File", tint = studioColors.danger)
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete File", tint = studioColors.danger)
                     }
                 }
                 IconButton(onClick = { onCreateSnapshot("Snapshot ${snapshots.size + 1}") }) {
-                    Icon(Icons.Filled.CameraAlt, contentDescription = "Create Snapshot", tint = studioColors.success)
+                    Icon(Icons.Rounded.AddAPhoto, contentDescription = "Create Snapshot", tint = studioColors.success)
                 }
             }
         }
@@ -277,13 +277,13 @@ fun WorkspaceFilesTab(
                     selected = viewMode == "DIFF",
                     onClick = { viewMode = "DIFF" },
                     label = { Text("Diff") },
-                    leadingIcon = { Icon(Icons.Filled.Difference, null, Modifier.size(16.dp)) }
+                    leadingIcon = { Icon(Icons.Rounded.Difference, null, Modifier.size(16.dp)) }
                 )
                 FilterChip(
                     selected = viewMode == "HISTORY",
                     onClick = { viewMode = "HISTORY" },
                     label = { Text("History") },
-                    leadingIcon = { Icon(Icons.Filled.History, null, Modifier.size(16.dp)) }
+                    leadingIcon = { Icon(Icons.Rounded.History, null, Modifier.size(16.dp)) }
                 )
                 FilterChip(
                     selected = viewMode == "SNAPSHOTS",
@@ -310,7 +310,7 @@ fun WorkspaceFilesTab(
                             },
                             enabled = canUndo(selectedFile.path)
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo", modifier = Modifier.size(16.dp))
+                            Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Undo", modifier = Modifier.size(16.dp))
                         }
                         OutlinedButton(
                             onClick = {
@@ -321,7 +321,7 @@ fun WorkspaceFilesTab(
                             },
                             enabled = canRedo(selectedFile.path)
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = "Redo", modifier = Modifier.size(16.dp))
+                            Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = "Redo", modifier = Modifier.size(16.dp))
                         }
                         OutlinedButton(
                             onClick = {
@@ -329,7 +329,7 @@ fun WorkspaceFilesTab(
                                 copiedNotice = true
                             }
                         ) {
-                            Icon(Icons.Filled.ContentCopy, contentDescription = "Copy Code", modifier = Modifier.size(15.dp))
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy Code", modifier = Modifier.size(15.dp))
                             Spacer(Modifier.width(4.dp))
                             Text(if (copiedNotice) "Copied" else "Copy")
                         }
@@ -341,7 +341,7 @@ fun WorkspaceFilesTab(
                                     externalUpdateAvailable = false
                                 }
                             ) {
-                                Icon(Icons.Filled.Restore, contentDescription = "Revert", modifier = Modifier.size(15.dp))
+                                Icon(Icons.Rounded.Restore, contentDescription = "Revert", modifier = Modifier.size(15.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("Revert")
                             }
@@ -359,7 +359,7 @@ fun WorkspaceFilesTab(
                             ),
                             modifier = Modifier.testTag("save_file_button")
                         ) {
-                            Icon(Icons.Filled.Save, contentDescription = "Save", modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Save, contentDescription = "Save", modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Save")
                         }

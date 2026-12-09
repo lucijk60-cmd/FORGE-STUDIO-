@@ -24,15 +24,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.FolderZip
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.FolderZip
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -156,7 +157,7 @@ fun StudioPromptTab(
                                 onClick = onImportZip,
                                 modifier = Modifier.testTag("import_zip_button")
                             ) {
-                                Icon(Icons.Filled.FolderZip, contentDescription = "Import ZIP", modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.FolderZip, contentDescription = "Import ZIP", modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text("Import")
                             }
@@ -168,7 +169,7 @@ fun StudioPromptTab(
                                     contentColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             ) {
-                                Icon(Icons.Filled.Add, contentDescription = "New Project", modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Add, contentDescription = "New Project", modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("New")
                             }
@@ -241,13 +242,13 @@ fun StudioPromptTab(
                                                 if (selected) {
                                                     IconButton(
                                                         onClick = { projectPendingDelete = proj },
-                                                        modifier = Modifier.size(32.dp)
+                                                        modifier = Modifier.size(48.dp)
                                                     ) {
                                                         Icon(
-                                                            imageVector = Icons.Filled.Delete,
+                                                            imageVector = Icons.Rounded.DeleteOutline,
                                                             contentDescription = "Delete project",
                                                             tint = studioColors.textSecondary,
-                                                            modifier = Modifier.size(16.dp)
+                                                            modifier = Modifier.size(18.dp)
                                                         )
                                                     }
                                                 }
@@ -375,7 +376,7 @@ fun StudioPromptTab(
                                 Spacer(Modifier.width(8.dp))
                                 Text("Orchestrating...")
                             } else {
-                                Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Text(if (activeProject == null) "Generate App" else "Build / Continue")
                             }
@@ -388,7 +389,7 @@ fun StudioPromptTab(
                                     .height(48.dp)
                                     .testTag("stop_build_button")
                             ) {
-                                Icon(Icons.Filled.Stop, contentDescription = "Stop", tint = studioColors.danger)
+                                Icon(Icons.Rounded.StopCircle, contentDescription = "Stop", tint = studioColors.danger)
                                 Spacer(Modifier.width(4.dp))
                                 Text("Stop", color = studioColors.danger)
                             }
@@ -399,7 +400,7 @@ fun StudioPromptTab(
                                     .height(48.dp)
                                     .testTag("repair_button")
                             ) {
-                                Icon(Icons.Filled.Build, contentDescription = "Repair", modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.AutoFixHigh, contentDescription = "Repair", modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("Repair")
                             }
@@ -430,7 +431,7 @@ fun StudioPromptTab(
                         Surface(
                             color = studioColors.surfaceElevated,
                             border = BorderStroke(1.dp, studioColors.success.copy(alpha = 0.4f)),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -438,6 +439,20 @@ fun StudioPromptTab(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(studioColors.success.copy(alpha = 0.16f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Eco,
+                                        contentDescription = null,
+                                        tint = studioColors.success,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
                                 Column(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -494,7 +509,7 @@ fun StudioPromptTab(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.Memory,
+                                    imageVector = Icons.Rounded.Psychology,
                                     contentDescription = null,
                                     tint = studioColors.success,
                                     modifier = Modifier.size(18.dp)
@@ -515,7 +530,7 @@ fun StudioPromptTab(
                                     color = studioColors.accent
                                 )
                                 Icon(
-                                    imageVector = if (showMemoryExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                    imageVector = if (showMemoryExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                                     contentDescription = if (showMemoryExpanded) "Collapse memory" else "Expand memory",
                                     tint = studioColors.textSecondary,
                                     modifier = Modifier.size(18.dp)

@@ -12,22 +12,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val ForgeDarkColorScheme = darkColorScheme(
-    primary = CyanPrimary,
+    primary = SageLeafPrimary,
     onPrimary = StudioVoid,
-    primaryContainer = CyanContainer,
-    onPrimaryContainer = CyanOnContainer,
-    secondary = EmeraldSecondary,
+    primaryContainer = SageLeafContainer,
+    onPrimaryContainer = SageLeafOnContainer,
+    secondary = MossSecondary,
     onSecondary = StudioVoid,
-    secondaryContainer = EmeraldContainer,
-    onSecondaryContainer = EmeraldOnContainer,
-    tertiary = AmberTertiary,
+    secondaryContainer = MossContainer,
+    onSecondaryContainer = MossOnContainer,
+    tertiary = TerracottaTertiary,
     onTertiary = StudioVoid,
-    tertiaryContainer = AmberContainer,
-    onTertiaryContainer = AmberOnContainer,
-    error = CrimsonError,
+    tertiaryContainer = TerracottaContainer,
+    onTertiaryContainer = TerracottaOnContainer,
+    error = ClayError,
     onError = Color.White,
-    errorContainer = CrimsonContainer,
-    onErrorContainer = CrimsonOnContainer,
+    errorContainer = ClayContainer,
+    onErrorContainer = ClayOnContainer,
     background = StudioCanvas,
     onBackground = TextPrimary,
     surface = StudioSurface,
@@ -39,26 +39,26 @@ private val ForgeDarkColorScheme = darkColorScheme(
     surfaceContainer = StudioSurfaceElevated,
     surfaceContainerHigh = StudioSurfaceHighlight,
     outline = StudioBorder,
-    outlineVariant = Color(0xFF1E293B)
+    outlineVariant = Color(0xFF21362B)
 )
 
 private val ForgeLightColorScheme = lightColorScheme(
-    primary = LightCyanPrimary,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFCFFAFE),
-    onPrimaryContainer = Color(0xFF164E63),
-    secondary = LightEmeraldSecondary,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD1FAE5),
-    onSecondaryContainer = Color(0xFF065F46),
-    tertiary = LightAmberTertiary,
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFEF3C7),
-    onTertiaryContainer = Color(0xFF78350F),
-    error = LightCrimsonError,
+    primary = LightForestPrimary,
+    onPrimary = Color(0xFFF7F4EC),
+    primaryContainer = Color(0xFFD8F3DC),
+    onPrimaryContainer = Color(0xFF0B2419),
+    secondary = LightMossSecondary,
+    onSecondary = Color(0xFFFCFBF7),
+    secondaryContainer = Color(0xFFCBEAD8),
+    onSecondaryContainer = Color(0xFF123324),
+    tertiary = LightTerracottaTertiary,
+    onTertiary = Color(0xFFFCFBF7),
+    tertiaryContainer = Color(0xFFF9E4CC),
+    onTertiaryContainer = Color(0xFF5A2F08),
+    error = LightClayError,
     onError = Color.White,
-    errorContainer = Color(0xFFFFE4E6),
-    onErrorContainer = Color(0xFF881337),
+    errorContainer = Color(0xFFFCE2DF),
+    onErrorContainer = Color(0xFF661811),
     background = LightCanvas,
     onBackground = LightTextPrimary,
     surface = LightSurface,
@@ -68,17 +68,17 @@ private val ForgeLightColorScheme = lightColorScheme(
     surfaceContainerLowest = LightSurface,
     surfaceContainerLow = LightCanvas,
     surfaceContainer = LightSurfaceElevated,
-    surfaceContainerHigh = Color(0xFFE2E8F0),
+    surfaceContainerHigh = Color(0xFFE4DAC7),
     outline = LightBorder,
-    outlineVariant = Color(0xFFE2E8F0)
+    outlineVariant = Color(0xFFE3DAC7)
 )
 
 val ForgeShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(10.dp),
-    large = RoundedCornerShape(14.dp),
-    extraLarge = RoundedCornerShape(20.dp)
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(18.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
 
 @Composable

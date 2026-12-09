@@ -18,11 +18,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Archive
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.InstallMobile
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -103,7 +104,7 @@ fun BuildExportTab(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Filled.Archive, contentDescription = null, tint = studioColors.accent)
+                        Icon(Icons.Rounded.Inventory2, contentDescription = null, tint = studioColors.accent)
                         Text(
                             text = "Source & Manifest Export",
                             style = MaterialTheme.typography.titleMedium,
@@ -128,7 +129,7 @@ fun BuildExportTab(
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             )
                         ) {
-                            Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Save ZIP")
                         }
@@ -137,7 +138,7 @@ fun BuildExportTab(
                             enabled = project != null && files.isNotEmpty(),
                             modifier = Modifier.weight(1f).testTag("share_zip_button")
                         ) {
-                            Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Share ZIP")
                         }
@@ -161,7 +162,7 @@ fun BuildExportTab(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Filled.Android, contentDescription = null, tint = studioColors.success)
+                        Icon(Icons.Rounded.Android, contentDescription = null, tint = studioColors.success)
                         Text(
                             text = "Android APK Build Pipeline",
                             style = MaterialTheme.typography.titleMedium,
@@ -240,7 +241,7 @@ fun BuildExportTab(
                             ),
                             modifier = Modifier.weight(1f).testTag("build_apk_button")
                         ) {
-                            Icon(Icons.Filled.Build, null, Modifier.size(16.dp))
+                            Icon(Icons.Rounded.RocketLaunch, null, Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Build APK")
                         }
@@ -294,7 +295,7 @@ fun BuildExportTab(
                                             contentColor = MaterialTheme.colorScheme.onSecondary
                                         )
                                     ) {
-                                        Icon(Icons.Filled.Download, null, Modifier.size(16.dp))
+                                        Icon(Icons.Rounded.InstallMobile, null, Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text("Install / Share APK")
                                     }

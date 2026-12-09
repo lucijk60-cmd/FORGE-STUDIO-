@@ -26,13 +26,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.DesktopWindows
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.TabletAndroid
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.LaptopMac
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.TabletMac
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -45,9 +45,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,17 +107,17 @@ fun PreviewSandboxTab(
                 FilterChip(
                     selected = viewport == PreviewViewport.MOBILE,
                     onClick = { viewport = PreviewViewport.MOBILE },
-                    label = { Icon(Icons.Filled.PhoneAndroid, "Mobile viewport", Modifier.size(16.dp)) }
+                    label = { Icon(Icons.Rounded.Smartphone, "Mobile viewport", Modifier.size(16.dp)) }
                 )
                 FilterChip(
                     selected = viewport == PreviewViewport.TABLET,
                     onClick = { viewport = PreviewViewport.TABLET },
-                    label = { Icon(Icons.Filled.TabletAndroid, "Tablet viewport", Modifier.size(16.dp)) }
+                    label = { Icon(Icons.Rounded.TabletMac, "Tablet viewport", Modifier.size(16.dp)) }
                 )
                 FilterChip(
                     selected = viewport == PreviewViewport.DESKTOP,
                     onClick = { viewport = PreviewViewport.DESKTOP },
-                    label = { Icon(Icons.Filled.DesktopWindows, "Full viewport", Modifier.size(16.dp)) }
+                    label = { Icon(Icons.Rounded.LaptopMac, "Full viewport", Modifier.size(16.dp)) }
                 )
             }
 
@@ -132,7 +134,7 @@ fun PreviewSandboxTab(
                         ),
                         modifier = Modifier.testTag("repair_preview_errors_button")
                     ) {
-                        Icon(Icons.Filled.Build, null, Modifier.size(15.dp))
+                        Icon(Icons.Rounded.AutoFixHigh, null, Modifier.size(15.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Fix $errorCount")
                     }
@@ -145,7 +147,7 @@ fun PreviewSandboxTab(
                     modifier = Modifier.testTag("refresh_preview_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Refresh,
+                        imageVector = Icons.Rounded.Refresh,
                         contentDescription = "Refresh Preview",
                         tint = studioColors.accent
                     )
@@ -166,7 +168,7 @@ fun PreviewSandboxTab(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Shield,
+                            imageVector = Icons.Rounded.VerifiedUser,
                             contentDescription = null,
                             tint = studioColors.accent,
                             modifier = Modifier.size(32.dp)
@@ -205,7 +207,7 @@ fun PreviewSandboxTab(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Shield,
+                    imageVector = Icons.Rounded.VerifiedUser,
                     contentDescription = "Sandboxed origin",
                     tint = studioColors.success,
                     modifier = Modifier.size(14.dp)
@@ -245,7 +247,7 @@ fun PreviewSandboxTab(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.ErrorOutline,
+                        imageVector = Icons.Rounded.ErrorOutline,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.size(18.dp)
@@ -280,6 +282,10 @@ fun PreviewSandboxTab(
             if (raw.endsWith(File.separator)) raw else raw + File.separator
         }
 
+        val latestFiles by rememberUpdatedState(files)
+        val latestSandboxDir by rememberUpdatedState(sandboxDir)
+        val latestSandboxRootCanonical by rememberUpdatedState(sandboxRootCanonical)
+
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -292,136 +298,135 @@ fun PreviewSandboxTab(
                 shape = RoundedCornerShape(14.dp),
                 color = studioColors.surface
             ) {
-                AndroidView(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(14.dp))
-                        .testTag("sandbox_webview"),
-                    factory = { ctx ->
-                        WebView(ctx).apply {
-                            settings.javaScriptEnabled = true
-                            settings.domStorageEnabled = true
-                            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                            settings.setSupportMultipleWindows(false)
-                            settings.javaScriptCanOpenWindowsAutomatically = false
-                            // Strict sandbox isolation: block file:// and content:// access
-                            settings.allowFileAccess = false
-                            settings.allowContentAccess = false
-                            @Suppress("DEPRECATION")
-                            settings.allowFileAccessFromFileURLs = false
-                            @Suppress("DEPRECATION")
-                            settings.allowUniversalAccessFromFileURLs = false
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                settings.safeBrowsingEnabled = true
-                            }
-
-                            webChromeClient = object : WebChromeClient() {
-                                override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                                    loadProgress = newProgress
+                key(project.id) {
+                    AndroidView(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(14.dp))
+                            .testTag("sandbox_webview"),
+                        factory = { ctx ->
+                            WebView(ctx).apply {
+                                settings.javaScriptEnabled = true
+                                settings.domStorageEnabled = true
+                                settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                                settings.setSupportMultipleWindows(false)
+                                settings.javaScriptCanOpenWindowsAutomatically = false
+                                // Strict sandbox isolation: block file:// and content:// access
+                                settings.allowFileAccess = false
+                                settings.allowContentAccess = false
+                                @Suppress("DEPRECATION")
+                                settings.allowFileAccessFromFileURLs = false
+                                @Suppress("DEPRECATION")
+                                settings.allowUniversalAccessFromFileURLs = false
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                    settings.safeBrowsingEnabled = true
                                 }
 
-                                override fun onConsoleMessage(msg: ConsoleMessage): Boolean {
-                                    val lvl = when (msg.messageLevel()) {
-                                        ConsoleMessage.MessageLevel.ERROR -> "ERROR"
-                                        ConsoleMessage.MessageLevel.WARNING -> "WARN"
-                                        else -> "INFO"
+                                webChromeClient = object : WebChromeClient() {
+                                    override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                                        loadProgress = newProgress
                                     }
-                                    onConsoleLog(lvl, "${msg.message()} (line ${msg.lineNumber()})")
-                                    return true
-                                }
-                            }
 
-                            webViewClient = object : WebViewClient() {
-                                override fun shouldOverrideUrlLoading(
-                                    view: WebView?,
-                                    request: WebResourceRequest?
-                                ): Boolean {
-                                    val url = request?.url ?: return true
-                                    val scheme = url.scheme?.lowercase().orEmpty()
-                                    val host = url.host?.lowercase().orEmpty()
-                                    if (scheme != "https") {
-                                        onConsoleLog("ERROR", "Blocked non-HTTPS navigation scheme: $scheme")
+                                    override fun onConsoleMessage(msg: ConsoleMessage): Boolean {
+                                        val lvl = when (msg.messageLevel()) {
+                                            ConsoleMessage.MessageLevel.ERROR -> "ERROR"
+                                            ConsoleMessage.MessageLevel.WARNING -> "WARN"
+                                            else -> "INFO"
+                                        }
+                                        onConsoleLog(lvl, "${msg.message()} (line ${msg.lineNumber()})")
                                         return true
                                     }
-                                    if (host == SANDBOX_HOST) {
+                                }
+
+                                webViewClient = object : WebViewClient() {
+                                    override fun shouldOverrideUrlLoading(
+                                        view: WebView?,
+                                        request: WebResourceRequest?
+                                    ): Boolean {
+                                        val url = request?.url ?: return true
+                                        val scheme = url.scheme?.lowercase().orEmpty()
+                                        val host = url.host?.lowercase().orEmpty()
+                                        if (scheme != "https") {
+                                            onConsoleLog("ERROR", "Blocked non-HTTPS navigation scheme: $scheme")
+                                            return true
+                                        }
+                                        if (host == SANDBOX_HOST) {
+                                            return false
+                                        }
+                                        if (EncryptedKeyVault.isBlockedPrivateHost(host)) {
+                                            onConsoleLog("ERROR", "Blocked private network navigation to $host")
+                                            return true
+                                        }
                                         return false
                                     }
-                                    if (EncryptedKeyVault.isBlockedPrivateHost(host)) {
-                                        onConsoleLog("ERROR", "Blocked private network navigation to $host")
-                                        return true
-                                    }
-                                    return false
-                                }
 
-                                override fun onReceivedError(
-                                    view: WebView?,
-                                    request: WebResourceRequest?,
-                                    error: WebResourceError?
-                                ) {
-                                    if (request?.isForMainFrame == true) {
-                                        val desc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                            error?.description?.toString()
-                                        } else {
-                                            null
-                                        } ?: "Sandbox page load failed"
-                                        loadErrorMessage = desc
-                                        onConsoleLog("ERROR", desc)
+                                    override fun onReceivedError(
+                                        view: WebView?,
+                                        request: WebResourceRequest?,
+                                        error: WebResourceError?
+                                    ) {
+                                        if (request?.isForMainFrame == true) {
+                                            val desc = error?.description?.toString()?.takeIf { it.isNotBlank() }
+                                                ?: "Sandbox page load failed"
+                                            loadErrorMessage = desc
+                                            onConsoleLog("ERROR", desc)
+                                        }
                                     }
-                                }
 
-                                override fun shouldInterceptRequest(
-                                    view: WebView?,
-                                    request: WebResourceRequest?
-                                ): WebResourceResponse? {
-                                    val url = request?.url ?: return empty403()
-                                    val scheme = url.scheme?.lowercase().orEmpty()
-                                    val host = url.host?.lowercase().orEmpty()
-                                    if (scheme != "https") {
-                                        return empty403()
-                                    }
-                                    if (host == SANDBOX_HOST) {
-                                        val rel = url.path.orEmpty().trimStart('/').ifBlank { "index.html" }
-                                        if (rel.contains("..")) return empty403()
-                                        val target = File(sandboxDir.canonicalFile, rel).canonicalFile
-                                        if (target.path.startsWith(sandboxRootCanonical) && target.isFile) {
-                                            return WebResourceResponse(
-                                                mimeFor(rel),
-                                                "UTF-8",
-                                                target.inputStream()
-                                            )
+                                    override fun shouldInterceptRequest(
+                                        view: WebView?,
+                                        request: WebResourceRequest?
+                                    ): WebResourceResponse? {
+                                        val url = request?.url ?: return empty403()
+                                        val scheme = url.scheme?.lowercase().orEmpty()
+                                        val host = url.host?.lowercase().orEmpty()
+                                        if (scheme != "https") {
+                                            return empty403()
                                         }
-                                        val wf = files.firstOrNull { it.path.equals(rel, ignoreCase = true) }
-                                        if (wf != null) {
-                                            return WebResourceResponse(
-                                                mimeFor(rel),
-                                                "UTF-8",
-                                                ByteArrayInputStream(wf.content.toByteArray(Charsets.UTF_8))
-                                            )
+                                        if (host == SANDBOX_HOST) {
+                                            val rel = url.path.orEmpty().trimStart('/').ifBlank { "index.html" }
+                                            if (rel.contains("..")) return empty403()
+                                            val target = File(latestSandboxDir.canonicalFile, rel).canonicalFile
+                                            if (target.path.startsWith(latestSandboxRootCanonical) && target.isFile) {
+                                                return WebResourceResponse(
+                                                    mimeFor(rel),
+                                                    "UTF-8",
+                                                    target.inputStream()
+                                                )
+                                            }
+                                            val wf = latestFiles.firstOrNull { it.path.equals(rel, ignoreCase = true) }
+                                            if (wf != null) {
+                                                return WebResourceResponse(
+                                                    mimeFor(rel),
+                                                    "UTF-8",
+                                                    ByteArrayInputStream(wf.content.toByteArray(Charsets.UTF_8))
+                                                )
+                                            }
+                                            return empty403()
                                         }
-                                        return empty403()
+                                        if (EncryptedKeyVault.isBlockedPrivateHost(host)) {
+                                            return empty403()
+                                        }
+                                        return super.shouldInterceptRequest(view, request)
                                     }
-                                    if (EncryptedKeyVault.isBlockedPrivateHost(host)) {
-                                        return empty403()
-                                    }
-                                    return super.shouldInterceptRequest(view, request)
                                 }
                             }
+                        },
+                        update = { webView ->
+                            val marker = "${project.id}::$previewNonce::${indexHtml.version}::${files.size}"
+                            if (webView.tag != marker) {
+                                webView.tag = marker
+                                loadErrorMessage = null
+                                webView.loadUrl("https://$SANDBOX_HOST/index.html")
+                            }
+                        },
+                        onRelease = { webView ->
+                            webView.stopLoading()
+                            webView.clearHistory()
+                            webView.destroy()
                         }
-                    },
-                    update = { webView ->
-                        val marker = "${project.id}::$previewNonce::${indexHtml.version}::${files.size}"
-                        if (webView.tag != marker) {
-                            webView.tag = marker
-                            loadErrorMessage = null
-                            webView.loadUrl("https://$SANDBOX_HOST/index.html")
-                        }
-                    },
-                    onRelease = { webView ->
-                        webView.stopLoading()
-                        webView.clearHistory()
-                        webView.destroy()
-                    }
-                )
+                    )
+                }
             }
         }
     }

@@ -478,6 +478,8 @@ class StudioViewModel(
         viewModelScope.launch {
             workspaceManager.deleteFile(pid, path)
             firestoreRepo.deleteWorkspaceFile(pid, path)
+            val remaining = projectFiles.value.count { it.path != path }.toLong()
+            firestoreRepo.updateProjectStatus(pid, fileCount = remaining)
             _previewNonce.value += 1
             _bannerMessage.value = "Deleted $path"
         }

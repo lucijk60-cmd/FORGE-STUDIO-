@@ -21,11 +21,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.NetworkCheck
-import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -119,7 +119,7 @@ fun ProviderSettingsTab(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(Icons.Filled.Security, null, tint = studioColors.success)
+                            Icon(Icons.Rounded.VerifiedUser, null, tint = studioColors.success)
                             Text(
                                 text = "Provider Gateway & Usage",
                                 style = MaterialTheme.typography.titleMedium,
@@ -134,7 +134,7 @@ fun ProviderSettingsTab(
                             ),
                             modifier = Modifier.testTag("add_provider_button")
                         ) {
-                            Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Add, null, Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("Add")
                         }
@@ -253,7 +253,7 @@ fun ProviderSettingsTab(
                             onClick = { editingProvider = provider },
                             modifier = Modifier.testTag("configure_provider_${provider.id}")
                         ) {
-                            Icon(Icons.Filled.Edit, null, Modifier.size(15.dp))
+                            Icon(Icons.Rounded.Tune, null, Modifier.size(15.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("Configure")
                         }
@@ -265,7 +265,7 @@ fun ProviderSettingsTab(
                             if (isTesting) {
                                 CircularProgressIndicator(Modifier.size(15.dp), strokeWidth = 2.dp)
                             } else {
-                                Icon(Icons.Filled.NetworkCheck, null, Modifier.size(15.dp))
+                                Icon(Icons.Rounded.Speed, null, Modifier.size(15.dp))
                             }
                             Spacer(Modifier.width(4.dp))
                             Text("Test")
@@ -273,7 +273,7 @@ fun ProviderSettingsTab(
                         if (provider.id != "firebase_ai_logic") {
                             IconButton(onClick = { deletingProvider = provider }) {
                                 Icon(
-                                    imageVector = Icons.Filled.Delete,
+                                    imageVector = Icons.Rounded.DeleteOutline,
                                     contentDescription = "Delete provider",
                                     tint = studioColors.danger
                                 )

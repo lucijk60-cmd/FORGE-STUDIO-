@@ -29,17 +29,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BrightnessAuto
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.IntegrationInstructions
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -75,6 +75,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -153,13 +154,19 @@ fun StudioShellScreen(
         }
     }
 
-    val tabs = remember {
+    val navStudio = stringResource(R.string.nav_studio)
+    val navFiles = stringResource(R.string.nav_files)
+    val navPreview = stringResource(R.string.nav_preview)
+    val navBuild = stringResource(R.string.nav_build)
+    val navProviders = stringResource(R.string.nav_providers)
+
+    val tabs = remember(navStudio, navFiles, navPreview, navBuild, navProviders) {
         listOf(
-            StudioNavTab("Studio", Icons.Filled.AutoAwesome, "tab_studio"),
-            StudioNavTab("Files", Icons.Filled.Code, "tab_files"),
-            StudioNavTab("Preview", Icons.Filled.PlayCircle, "tab_preview"),
-            StudioNavTab("Build", Icons.Filled.Build, "tab_build"),
-            StudioNavTab("Providers", Icons.Filled.Settings, "tab_providers")
+            StudioNavTab(navStudio, Icons.Rounded.AutoAwesome, "tab_studio"),
+            StudioNavTab(navFiles, Icons.Rounded.IntegrationInstructions, "tab_files"),
+            StudioNavTab(navPreview, Icons.Rounded.PlayCircle, "tab_preview"),
+            StudioNavTab(navBuild, Icons.Rounded.RocketLaunch, "tab_build"),
+            StudioNavTab(navProviders, Icons.Rounded.Hub, "tab_providers")
         )
     }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
@@ -177,9 +184,9 @@ fun StudioShellScreen(
     val consoleErrCount = previewConsole.count { it.level == "ERROR" } + buildLogs.count { it.level == "ERROR" }
 
     val themeIcon = when (themeMode) {
-        StudioThemeMode.DARK -> Icons.Filled.DarkMode
-        StudioThemeMode.LIGHT -> Icons.Filled.LightMode
-        StudioThemeMode.SYSTEM -> Icons.Filled.BrightnessAuto
+        StudioThemeMode.DARK -> Icons.Rounded.DarkMode
+        StudioThemeMode.LIGHT -> Icons.Rounded.LightMode
+        StudioThemeMode.SYSTEM -> Icons.Rounded.Contrast
     }
     val themeDescription = when (themeMode) {
         StudioThemeMode.DARK -> "Theme: Dark (tap to switch)"
@@ -270,7 +277,7 @@ fun StudioShellScreen(
                                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Filled.Terminal,
+                                        imageVector = Icons.Rounded.Terminal,
                                         contentDescription = "Open Console & Logs",
                                         tint = if (consoleErrCount > 0) studioColors.danger else studioColors.accent,
                                         modifier = Modifier.size(16.dp)
@@ -294,13 +301,14 @@ fun StudioShellScreen(
                                 )
                             }
 
+                            val signOutLabel = stringResource(R.string.sign_out)
                             IconButton(
                                 onClick = { signOutUser(credentialManager, scope) },
                                 modifier = Modifier.testTag("sign_out_button")
                             ) {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                                    contentDescription = "Sign Out",
+                                    imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                    contentDescription = signOutLabel,
                                     tint = studioColors.textSecondary
                                 )
                             }
@@ -549,7 +557,7 @@ fun StudioShellScreen(
                         color = studioColors.textPrimary
                     )
                     TextButton(onClick = { viewModel.clearPreviewConsole() }) {
-                        Icon(Icons.Filled.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Clear Preview")
                     }

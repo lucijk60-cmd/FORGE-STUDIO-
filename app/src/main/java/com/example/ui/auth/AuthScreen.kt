@@ -24,14 +24,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Router
+import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -59,6 +59,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -177,12 +178,12 @@ fun AuthScreen(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Forge Studio",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineMedium,
                         color = studioColors.textPrimary
                     )
                     Text(
-                        text = "Multi-Model AI App & Web Workbench",
+                        text = stringResource(R.string.studio_tagline),
                         style = MaterialTheme.typography.bodyMedium,
                         color = studioColors.accent
                     )
@@ -194,7 +195,7 @@ fun AuthScreen(
                 modifier = Modifier.fillMaxWidth(),
                 color = studioColors.surface,
                 border = BorderStroke(1.dp, studioColors.border),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
@@ -206,7 +207,7 @@ fun AuthScreen(
                         color = studioColors.textSecondary
                     )
                     FeatureRow(
-                        icon = Icons.Filled.Router,
+                        icon = Icons.Rounded.Hub,
                         iconTint = studioColors.accent,
                         containerColor = studioColors.surfaceElevated,
                         title = "Intelligent Provider Gateway",
@@ -214,7 +215,7 @@ fun AuthScreen(
                     )
                     HorizontalDivider(color = studioColors.border)
                     FeatureRow(
-                        icon = Icons.Filled.Code,
+                        icon = Icons.Rounded.AccountTree,
                         iconTint = studioColors.success,
                         containerColor = studioColors.surfaceElevated,
                         title = "Multi-Agent DAG & Live Sandbox",
@@ -222,7 +223,7 @@ fun AuthScreen(
                     )
                     HorizontalDivider(color = studioColors.border)
                     FeatureRow(
-                        icon = Icons.Filled.Lock,
+                        icon = Icons.Rounded.VerifiedUser,
                         iconTint = studioColors.warning,
                         containerColor = studioColors.surfaceElevated,
                         title = "Hardware Keystore & Account Isolation",
@@ -246,7 +247,7 @@ fun AuthScreen(
                             verticalAlignment = Alignment.Top
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.ErrorOutline,
+                                imageVector = Icons.Rounded.ErrorOutline,
                                 contentDescription = "Sign-in error",
                                 tint = MaterialTheme.colorScheme.onErrorContainer
                             )
@@ -285,7 +286,7 @@ fun AuthScreen(
                                     color = MaterialTheme.colorScheme.onErrorContainer
                                 )
                                 Icon(
-                                    imageVector = if (showDiagnostics) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                    imageVector = if (showDiagnostics) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                                     contentDescription = "Toggle diagnostics",
                                     tint = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(18.dp)
@@ -298,7 +299,7 @@ fun AuthScreen(
                                         .fillMaxWidth()
                                         .background(
                                             studioColors.codeBackground.copy(alpha = 0.85f),
-                                            RoundedCornerShape(8.dp)
+                                            RoundedCornerShape(10.dp)
                                         )
                                         .padding(10.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -316,7 +317,7 @@ fun AuthScreen(
                                                 copiedDigest = true
                                             }
                                         ) {
-                                            Icon(Icons.Filled.ContentCopy, null, Modifier.size(14.dp))
+                                            Icon(Icons.Rounded.ContentCopy, null, Modifier.size(14.dp))
                                             Spacer(Modifier.width(6.dp))
                                             Text(if (copiedDigest) "কপি হয়েছে" else "SHA-1 / SHA-256 কপি করুন")
                                         }
@@ -346,7 +347,7 @@ fun AuthScreen(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(14.dp)
             ) {
                 if (uiState.isLoading) {
                     CircularProgressIndicator(
@@ -362,7 +363,7 @@ fun AuthScreen(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Login,
+                        imageVector = Icons.AutoMirrored.Rounded.Login,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp)
                     )
